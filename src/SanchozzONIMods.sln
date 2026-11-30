@@ -150,6 +150,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CrittersPoopToPlants", "Cri
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FabricateItNow", "FabricateItNow\FabricateItNow.csproj", "{3A710879-150A-46BD-B933-CC4EE6BF4766}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CreatureGasFeeder", "CreatureGasFeeder\CreatureGasFeeder.csproj", "{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Backup = Debug|Backup
@@ -654,6 +656,14 @@ Global
 		{3A710879-150A-46BD-B933-CC4EE6BF4766}.Release|Backup.Build.0 = Release|Backup
 		{3A710879-150A-46BD-B933-CC4EE6BF4766}.Release|Steam.ActiveCfg = Release|Steam
 		{3A710879-150A-46BD-B933-CC4EE6BF4766}.Release|Steam.Build.0 = Release|Steam
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Debug|Backup.ActiveCfg = Debug|Backup
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Debug|Backup.Build.0 = Debug|Backup
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Debug|Steam.ActiveCfg = Debug|Steam
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Debug|Steam.Build.0 = Debug|Steam
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Release|Backup.ActiveCfg = Release|Backup
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Release|Backup.Build.0 = Release|Backup
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Release|Steam.ActiveCfg = Release|Steam
+		{A5AFFD1F-6B32-4E30-9EEE-FCD9D277C176}.Release|Steam.Build.0 = Release|Steam
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

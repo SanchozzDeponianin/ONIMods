@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Application: Oxygen Not Included"
+"POT Version: 2.0"
+
+#. CreatureGasFeeder.STRINGS.BUILDINGS.PREFABS.CREATUREGASFEEDER.NAME
+msgctxt "CreatureGasFeeder.STRINGS.BUILDINGS.PREFABS.CREATUREGASFEEDER.NAME"
+msgid "<link=\"CREATUREGASFEEDER\">Critter Gaseous Feeder</link>"
+msgstr "<link=\"CREATUREGASFEEDER\">Газовая кормушка для существ</link>"
+
+#. CreatureGasFeeder.STRINGS.MOD_DESCRIPTION
+msgctxt "CreatureGasFeeder.STRINGS.MOD_DESCRIPTION"
+msgid "Adds a Feeder for Critters that feed on gases."
+msgstr "Добавляет кормушку для существ, питающихся газами."
+
+#. CreatureGasFeeder.STRINGS.MOD_TITLE
+msgctxt "CreatureGasFeeder.STRINGS.MOD_TITLE"
+msgid "Critter Gaseous Feeder"
+msgstr "Газовая кормушка для существ"
+
