@@ -5,11 +5,11 @@ msgstr ""
 
 #. PickupFloppingPacu.STRINGS.MOD_DESCRIPTION
 msgctxt "PickupFloppingPacu.STRINGS.MOD_DESCRIPTION"
-msgid "Allows Duplicants to pick up flopping Pacu."
+msgid "Allows Duplicants to pick up flopping Aquatic Critters."
 msgstr ""
 
 #. PickupFloppingPacu.STRINGS.MOD_TITLE
 msgctxt "PickupFloppingPacu.STRINGS.MOD_TITLE"
-msgid "Pick up Flopping Pacu"
+msgid "Pick up Flopping Aquatic Critters"
 msgstr ""
 

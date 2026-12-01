@@ -10,6 +10,6 @@ msgstr "Позволяет дупликантам самостоятельно �
 
 #. TweakedBiologicalCargoBay.STRINGS.MOD_TITLE
 msgctxt "TweakedBiologicalCargoBay.STRINGS.MOD_TITLE"
-msgid "Tweaked Biological Cargo Bay"
-msgstr "Доработанный Биологический грузовой отсек"
+msgid "Biological Cargo Bay: Move Critter Out Now"
+msgstr "Биологический грузовой отсек: Перенеси животное сейчас же"
 

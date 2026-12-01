@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Title>Pick up Flopping Pacu</Title>
-    <Description>Allows Duplicants to pick up flopping Pacu.</Description>
+    <Title>Pick up Flopping Aquatic Critters</Title>
+    <Description>Allows Duplicants to pick up flopping Aquatic Critters.</Description>
     <ModVersion>1.0.2</ModVersion>
     <UsesPLib>false</UsesPLib>
   </PropertyGroup>

@@ -10,6 +10,6 @@ msgstr ""
 
 #. TweakedBiologicalCargoBay.STRINGS.MOD_TITLE
 msgctxt "TweakedBiologicalCargoBay.STRINGS.MOD_TITLE"
-msgid "Tweaked Biological Cargo Bay"
+msgid "Biological Cargo Bay: Move Critter Out Now"
 msgstr ""
 
