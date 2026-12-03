@@ -13,3 +13,8 @@ msgctxt "DeadPlantsNotifier.STRINGS.MOD_TITLE"
 msgid "Plants have died - Where ?"
 msgstr ""
 
+#. DeadPlantsNotifier.STRINGS.OPTIONS.DECORATIVE_PLANTS.NAME
+msgctxt "DeadPlantsNotifier.STRINGS.OPTIONS.DECORATIVE_PLANTS.NAME"
+msgid "Show a {0} notification for decorative Plants"
+msgstr ""
+
