@@ -107,6 +107,13 @@ namespace TravelTubesFlydo
                         no_cell_offset, no_cell_offset, no_nav_offset, no_nav_offset),
                     new NavGrid.Transition(NavType.Swim, NavType.Tube, 0, -1, NavAxis.NA, false, false, false, 2, "hover_tube_0_-1",
                         no_cell_offset, no_cell_offset, no_nav_offset, no_nav_offset),
+                    // в воду
+                    new NavGrid.Transition(NavType.Tube, NavType.Swim, 1, 0, NavAxis.NA, false, false, false, 5, "tube_hover_1_0",
+                        no_cell_offset, no_cell_offset, no_nav_offset, no_nav_offset),
+                    new NavGrid.Transition(NavType.Tube, NavType.Swim, 0, 1, NavAxis.NA, false, false, false, 2, "tube_hover_0_1",
+                        no_cell_offset, no_cell_offset, no_nav_offset, no_nav_offset),
+                    new NavGrid.Transition(NavType.Tube, NavType.Swim, 0, -1, NavAxis.NA, false, false, false, 10, "tube_hover_0_-1",
+                        no_cell_offset, no_cell_offset, no_nav_offset, no_nav_offset),
                 };
                 // длинный прыжок через скрещивание
                 if (testTubeConnections != null)
@@ -168,7 +175,18 @@ namespace TravelTubesFlydo
             private static void OnSpawn(GameObject inst)
             {
                 if (inst.TryGetComponent(out Navigator navigator))
+                {
                     navigator.transitionDriver.overrideLayers.Add(new FlydoTubeTransitionLayer(navigator));
+                    navigator.Subscribe((int)GameHashes.NavigationFailed, OnNavigationFailedDelegate, navigator);
+                }
+            }
+
+            // при збое нафигации внутри трубы - проверим не застряли ли (изза деконструкции труб например)
+            private static readonly System.Action<object, object> OnNavigationFailedDelegate = (cmp, data) => OnNavigationFailed((Navigator)cmp);
+            private static void OnNavigationFailed(Navigator navigator)
+            {
+                if (navigator.CurrentNavType == NavType.Tube && !Grid.HasTube[navigator.cachedCell])
+                    navigator.SetCurrentNavType(Grid.IsSubstantialLiquid(navigator.cachedCell) ? NavType.Swim : NavType.Hover);
             }
         }
 
@@ -197,7 +215,6 @@ namespace TravelTubesFlydo
         }
 
         // предотвратим несанкционированное изменение CurrentNavType со стороны SubmergedMonitor если внутри трубы
-        // а также, если внутри трубы и не движемся - проверим не застряли ли (изза деконструкции труб например)
         [HarmonyPatch]
         private static class SubmergedMonitor_InitializeStates
         {
@@ -223,22 +240,8 @@ namespace TravelTubesFlydo
 
             private static void SetCurrentNavType(Navigator navigator, NavType nav_type)
             {
-                if (navigator.CurrentNavType != NavType.Tube || (!navigator.IsMoving() && TestStuck(navigator)))
+                if (navigator.CurrentNavType != NavType.Tube && navigator.CurrentNavType != nav_type)
                     navigator.SetCurrentNavType(nav_type);
-            }
-
-            private static bool TestStuck(Navigator navigator)
-            {
-                int idx = navigator.cachedCell * navigator.NavGrid.maxLinksPerCell;
-                var link = navigator.NavGrid.Links[idx];
-                while (link.link != PathFinder.InvalidHandle)
-                {
-                    if (link.startNavType == navigator.CurrentNavType)
-                        return false;
-                    idx++;
-                    link = navigator.NavGrid.Links[idx];
-                }
-                return true;
             }
 
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
@@ -257,6 +260,24 @@ namespace TravelTubesFlydo
                 }
                 else
                     return false;
+            }
+        }
+
+        // слишком агрессивно в У60 дёргают navigator.SetCurrentNavType(NavType.Floor) из разных мест без проверок, может уронить флудо, смягчим
+        // "Fixed a bug where Duplicants transiting through a Transit Tube while it was destroyed could get stuck in an invalid navigation state."
+        [HarmonyPatch(typeof(Navigator), nameof(Navigator.SetCurrentNavType))]
+        private static class Navigator_SetCurrentNavType
+        {
+            private static bool Prefix(Navigator __instance, ref NavType nav_type)
+            {
+                if (__instance.IsValidNavType(nav_type))
+                    return true;
+                if (__instance.CurrentNavType == NavType.Tube && nav_type == NavType.Floor && __instance.IsPrefabID(FetchDroneConfig.ID))
+                {
+                    nav_type = Grid.IsSubstantialLiquid(__instance.cachedCell) ? NavType.Swim : NavType.Hover;
+                    return true;
+                }
+                return false;
             }
         }
     }
