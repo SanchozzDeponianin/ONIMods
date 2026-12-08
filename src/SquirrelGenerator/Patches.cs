@@ -14,11 +14,15 @@ namespace SquirrelGenerator
 {
     internal sealed class Patches : KMod.UserMod2
     {
+        public const string MERPIP_WHEEL = "merpip_wheel_kanim";
+
         public override void OnLoad(Harmony harmony)
         {
             if (this.LogModVersion()) return;
             new PPatchManager(harmony).RegisterPatchClass(typeof(Patches));
             new POptions().RegisterOptions(this, typeof(ModOptions));
+            if (DlcManager.IsContentSubscribed("DLC5_ID"))
+                new KAnimGroupManager().RegisterAnimsTogether("merpip_kanim", MERPIP_WHEEL);
             CustomLighting.Register();
         }
 
@@ -26,6 +30,7 @@ namespace SquirrelGenerator
         private static void BeforeDbInit(Harmony harmony)
         {
             Utils.InitLocalization(typeof(STRINGS));
+            Utils.LoadEmbeddedAudioSheet("AudioSheets/SFXTags_Creatures.csv");
             harmony.PatchAll();
         }
 
@@ -47,17 +52,36 @@ namespace SquirrelGenerator
         }
 
         // добавить белкам новое поведение
-        [HarmonyPatch(typeof(BaseSquirrelConfig), nameof(BaseSquirrelConfig.BaseSquirrel))]
+        [HarmonyPatch]
         private static class BaseSquirrelConfig_BaseSquirrel
         {
+            private static IEnumerable<MethodBase> TargetMethods()
+            {
+                // todo: упростить когда У59 и старше идут нафиг
+                var squirrels = new List<MethodBase> { typeof(BaseSquirrelConfig).GetMethod(nameof(BaseSquirrelConfig.BaseSquirrel)) };
+                var mermaid = PPatchTools.GetTypeSafe("SquirrelAquaticConfig", "Assembly-CSharp")?
+                    .GetOverloadWithMostArguments("BaseSquirrelAquatic", true, PPatchTools.AnyArguments);
+                if (mermaid != null)
+                    squirrels.Add(mermaid);
+                return squirrels;
+            }
+
             internal static void Postfix(GameObject __result, bool is_baby)
             {
                 if (!is_baby)
                 {
                     __result.AddOrGet<WheelRunningMonitor>();
-                    var choreType = __result.GetComponent<ChoreConsumer>().choreTable.GetEntry<WheelRunningStates.Def>().choreType;
-                    if (choreType != null)
-                        choreType.interruptPriority -= 50;
+                    var entry = __result.GetComponent<ChoreConsumer>().choreTable.GetEntry<WheelRunningStates.Def>();
+                    if (entry.choreType != null)
+                        entry.choreType.interruptPriority -= 50;
+                    if (__result.HasTag(GameTags.SwimmingCreature) && entry.stateMachineDef is WheelRunningStates.Def def)
+                    {
+                        __result.TryGetComponent(out KBatchedAnimController kbac);
+                        kbac.AnimFiles = kbac.AnimFiles.Append(Assets.GetAnim(MERPIP_WHEEL));
+                        def.loop_anim = "wheel_running_loop";
+                        def.workAnimSpeedMultiplier = 1f;
+                        def.workAnimOffset = new(-0.4f, 0.4f);
+                    }
                 }
 #if DEBUG
                 Debug.Log($"{__result.PrefabID()} ChoreTable !!!");

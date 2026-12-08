@@ -1,0 +1,3 @@
+File,Anim,Type,RequiredDlcId,MinInterval,Name0,Frame0,Name1,Frame1,Name2,Frame2,Name3,Frame3,Name4,Frame4,Name5,Frame5,Name6,Frame6,Name7,Frame7,Name8,Frame8,Name9,Frame9,Name10,Frame10,Name11,Frame11,Name12,Frame12,Name13,Frame 13,Name14,Frame14
+merpip_wheel_kanim,wheel_running_loop,SoundEvent,,,Squirrel_footstep,1,Squirrel_footstep,7,,,,,,,,,,,,,,,,,,,,,,,,,,
+merpip_wheel_kanim,wheel_running_loop,SoundEvent,DLC5_ID,,Merpip_swim,4,,,,,,,,,,,,,,,,,,,,,,,,,,,,

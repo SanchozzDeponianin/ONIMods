@@ -8,7 +8,7 @@ namespace AutomaticDispenserOnlyTransferFromLowerPriority
     {
         public override void OnLoad(Harmony harmony)
         {
-            this.LogModVersion();
+            if (this.LogModVersion()) return;
             base.OnLoad(harmony);
         }
 

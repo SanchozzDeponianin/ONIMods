@@ -8,7 +8,7 @@ namespace TweakedBiologicalCargoBay
     {
         public override void OnLoad(Harmony harmony)
         {
-            this.LogModVersion();
+            if (this.LogModVersion()) return;
             Utils.RegisterLocalization(typeof(STRINGS));
             base.OnLoad(harmony);
         }

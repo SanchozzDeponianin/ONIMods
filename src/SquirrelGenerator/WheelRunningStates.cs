@@ -14,6 +14,9 @@ namespace SquirrelGenerator
         {
             public Vector3 workAnimOffset = new(-0.5f, 0.4f);
             public float workAnimSpeedMultiplier = 2.0f;
+            public string pre_anim = "rummage_pre";
+            public string loop_anim = "floor_floor_1_0_loop";
+            public string pst_anim = "rummage_pst";
         }
 
         public new class Instance : GameInstance
@@ -150,19 +153,19 @@ namespace SquirrelGenerator
                 .Exit(smi => smi.TargetWheel?.SetProductiveness(0));
 
             running.pre
-                .Enter(smi => smi.navigator.SetCurrentNavType(NavType.Floor))
-                .PlayAnim("rummage_pre")
+                .Enter(smi => { if (smi.navigator.IsValidNavType(NavType.Floor)) smi.navigator.SetCurrentNavType(NavType.Floor); })
+                .PlayAnim(smi => smi.def.pre_anim)
                 .OnAnimQueueComplete(running.loop);
 
             running.loop
                 .Enter(StartRunning)
-                .PlayAnim("floor_floor_1_0_loop", KAnim.PlayMode.Loop)
+                .PlayAnim(smi => smi.def.loop_anim, KAnim.PlayMode.Loop)
                 .Transition(running.pst, Update, UpdateRate.SIM_4000ms)
                 .Exit(StopRunning);
 
             // если бег завершается штатным образом - роллим время следующего бега
             running.pst
-                .PlayAnim("rummage_pst")
+                .QueueAnim(smi => smi.def.pst_anim)
                 .QueueAnim("queue_loop")
                 .OnAnimQueueComplete(null)
                 .Exit(smi => smi.monitor.smi?.RefreshSearchTime());
@@ -171,7 +174,7 @@ namespace SquirrelGenerator
             // в конце надо обновить моск
             running.pst_interrupt
                 .ToggleTag(GameTags.PreventChoreInterruption)
-                .PlayAnim("rummage_pst")
+                .QueueAnim(smi => smi.def.pst_anim)
                 .OnAnimQueueComplete(null)
                 .Exit(PrioritizeUpdateBrain);
         }

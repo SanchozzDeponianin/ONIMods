@@ -36,6 +36,7 @@ namespace SquirrelGenerator
             buildingDef.ViewMode = OverlayModes.Power.ID;
             buildingDef.AudioCategory = "Metal";
             buildingDef.Breakable = true;
+            buildingDef.Floodable = false;
             buildingDef.ForegroundLayer = Grid.SceneLayer.BuildingFront;
             buildingDef.LogicInputPorts = LogicOperationalController.CreateSingleInputPortList(new CellOffset(0, 0));
             buildingDef.SelfHeatKilowattsWhenActive = ModOptions.Instance.SelfHeatWatts / Constants.KW2DTU_S;

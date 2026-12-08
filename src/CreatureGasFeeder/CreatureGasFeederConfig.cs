@@ -2,6 +2,7 @@
 using System.Linq;
 using TUNING;
 using UnityEngine;
+using SanchozzONIMods.Lib;
 
 namespace CreatureGasFeeder
 {
@@ -11,6 +12,8 @@ namespace CreatureGasFeeder
         public const float CAPACITY = 200f;
 
         private static readonly HashSet<Tag> forbiddenTags = new();
+
+        public override string[] GetRequiredDlcIds() => Utils.GetDlcIds(base.GetRequiredDlcIds());
 
         public override BuildingDef CreateBuildingDef()
         {
