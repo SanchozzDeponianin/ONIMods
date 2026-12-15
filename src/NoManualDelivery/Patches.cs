@@ -19,31 +19,21 @@ namespace NoManualDelivery
         public override void OnLoad(Harmony harmony)
         {
             if (this.LogModVersion()) return;
-            base.OnLoad(harmony);
             new PPatchManager(harmony).RegisterPatchClass(typeof(Patches));
             new POptions().RegisterOptions(this, typeof(ModOptions));
             ModOptions.Reload();
-
-            // разрешить руке хватать бутылки
             if (ModOptions.Instance.AllowTransferArmPickupGasLiquid)
             {
                 STORAGEFILTERS.SOLID_TRANSFER_ARM_CONVEYABLE = STORAGEFILTERS.SOLID_TRANSFER_ARM_CONVEYABLE
                     .Append(STORAGEFILTERS.GASES).Append(STORAGEFILTERS.LIQUIDS);
-                BuildingToMakeAutomatable.AddRange(BuildingToMakeAutomatableWithTransferArmPickupGasLiquid);
-            }
-
-            // подготовка, чтобы разрешить дупликам забирать жеготных из инкубатора и всегда хватать еду
-            AlwaysCouldBePickedUpByMinionTags = new Tag[] { GameTags.Creatures.Deliverable };
-            if (ModOptions.Instance.AllowAlwaysPickupEdible)
-            {
-                AlwaysCouldBePickedUpByMinionTags = AlwaysCouldBePickedUpByMinionTags.Append(STORAGEFILTERS.FOOD).Append(GameTags.MedicalSupplies);
             }
         }
 
         [PLibMethod(RunAt.BeforeDbInit)]
-        private static void Localize()
+        private static void BeforeDbInit(Harmony harmony)
         {
             Utils.InitLocalization(typeof(STRINGS));
+            harmony.PatchAll();
         }
 
         // ручной список добавленных построек
@@ -56,6 +46,7 @@ namespace NoManualDelivery
             RationBoxConfig.ID,
             RefrigeratorConfig.ID,
             "MiniFridge",
+            LonelyMinionHouseConfig.ID,
             DiningTableConfig.ID,
             MultiMinionDiningTableConfig.ID,
             OuthouseConfig.ID,
@@ -63,6 +54,7 @@ namespace NoManualDelivery
             FishFeederConfig.ID,
             EggIncubatorConfig.ID,
             IceCooledFanConfig.ID,
+            IceMachineConfig.ID,
             SolidBoosterConfig.ID,
             ResearchCenterConfig.ID,
             SweepBotStationConfig.ID,
@@ -75,6 +67,7 @@ namespace NoManualDelivery
             RailGunPayloadOpenerConfig.ID,
             // из ДЛЦ2:
             IceKettleConfig.ID,
+            OxysconceConfig.ID,
             // из ДЛЦ3:
             ElectrobankChargerConfig.ID,
             LargeElectrobankDischargerConfig.ID,
@@ -85,8 +78,16 @@ namespace NoManualDelivery
             "DualMinionDiningTable",
             // Advanced Refrigeration https://steamcommunity.com/sharedfiles/filedetails/?id=2021324045
             // Ronivan's Legacy https://steamcommunity.com/sharedfiles/filedetails/?id=3557584850
-            "SimpleFridge", "FridgeRed", "FridgeYellow", "FridgeBlue", "FridgeAdvanced",
-            "FridgePod", "SpaceBox", "HightechSmallFridge", "HightechBigFridge", "AIO_FridgeLarge",
+            "SimpleFridge",
+            "FridgeRed",
+            "FridgeYellow",
+            "FridgeBlue",
+            "FridgeAdvanced",
+            "FridgePod",
+            "SpaceBox",
+            "HightechSmallFridge",
+            "HightechBigFridge",
+            "AIO_FridgeLarge",
             // Storage Pod  https://steamcommunity.com/sharedfiles/filedetails/?id=1873476551
             "StoragePodConfig",
             // Big Storage  https://steamcommunity.com/sharedfiles/filedetails/?id=1913589787
@@ -97,11 +98,15 @@ namespace NoManualDelivery
             // Freezer https://steamcommunity.com/sharedfiles/filedetails/?id=2618339179
             "Freezer",
             // Modified Storage https://steamcommunity.com/sharedfiles/filedetails/?id=1900617368
-            "Ktoblin.ModifiedRefrigerator", "Ktoblin.ModifiedStorageLockerSmart",
+            "Ktoblin.ModifiedRefrigerator",
+            "Ktoblin.ModifiedStorageLockerSmart",
             // Gravitas Shipping Container https://steamcommunity.com/sharedfiles/filedetails/?id=2942005501
             "GravitasBigStorage_Container",
             // Big Storage Restoraged https://steamcommunity.com/sharedfiles/filedetails/?id=3059711743
-            "BigStorageLocker", "BigBeautifulStorageLocker", "BigSmartStorageLocker", "BigStorageTile",
+            "BigStorageLocker",
+            "BigBeautifulStorageLocker",
+            "BigSmartStorageLocker",
+            "BigStorageTile",
         };
 
         private static readonly List<string> BuildingToMakeAutomatableWithTransferArmPickupGasLiquid = new()
@@ -114,26 +119,32 @@ namespace NoManualDelivery
             BottleEmptierConduitLiquidConfig.ID,
             BottleEmptierConfig.ID,
             BottleEmptierGasConfig.ID,
-            // из модов:
-            // Fluid Shipping https://steamcommunity.com/sharedfiles/filedetails/?id=1794548334
-            "StormShark.BottleInserter",
-            "StormShark.CanisterInserter",
-            // Automated Canisters https://steamcommunity.com/sharedfiles/filedetails/?id=1824410623
-            "asquared31415.PipedLiquidBottler",
         };
 
-        private static readonly List<string> BuildingWithoutHoldMode = new()
+        // allowStoreInUI, allowPikupInUI
+        private static readonly Dictionary<string, ValueTuple<bool, bool>> BuildingAutomatableParameters = new()
         {
-            SweepBotStationConfig.ID,
-            LiquidPumpingStationConfig.ID,
-            LiquidBottlerConfig.ID,
-            GasBottlerConfig.ID,
+            { IceMachineConfig.ID, new(false, true) },
+            { IceKettleConfig.ID, new(true, false) },
+            { LiquidPumpingStationConfig.ID, new(false, true) },
+            { LiquidBottlerConfig.ID, new(false, true) },
+            { GasBottlerConfig.ID, new(false, true) },
+            { SweepBotStationConfig.ID, new(false, true) },
+            { LonelyMinionHouseConfig.ID, new(true, true) },
         };
 
         // добавляем компонент к постройкам
         [PLibMethod(RunAt.BeforeDbPostProcess)]
         private static void BeforeDbPostProcess()
         {
+            if (ModOptions.Instance.AllowAlwaysPickupEdible)
+                AlwaysCouldBePickedUpByMinionTags = AlwaysCouldBePickedUpByMinionTags.Append(STORAGEFILTERS.FOOD).Append(GameTags.MedicalSupplies);
+            if (ModOptions.Instance.AllowTransferArmPickupGasLiquid)
+            {
+                BuildingToMakeAutomatable.AddRange(BuildingToMakeAutomatableWithTransferArmPickupGasLiquid);
+                BuildingAutomatableParameters[IceMachineConfig.ID] = new(true, true);
+                BuildingAutomatableParameters[IceKettleConfig.ID] = new(true, true);
+            }
             foreach (var def in Assets.BuildingDefs)
             {
                 var go = def?.BuildingComplete;
@@ -150,8 +161,14 @@ namespace NoManualDelivery
                         if (go.TryGetComponent(out Automatable automatable))
                             UnityEngine.Object.DestroyImmediate(automatable);
                         var automatable2 = go.AddOrGet<Automatable2>();
-                        automatable2.allowHold = ModOptions.Instance.HoldMode.Chores && !BuildingWithoutHoldMode.Contains(def.PrefabID);
-                        automatable2.SetAutomation(false, ModOptions.Instance.HoldMode.ByDefault);
+                        automatable2.allowPikupInUI = go.GetComponent<Storage>().allowItemRemoval;
+                        automatable2.SetAutomationStore(false, ModOptions.Instance.HoldMode.ChoresDefault);
+                        automatable2.SetAutomationPikup(false, ModOptions.Instance.HoldMode.ItemsDefault);
+                        if (BuildingAutomatableParameters.TryGetValue(def.PrefabID, out var @params))
+                        {
+                            automatable2.allowStoreInUI = @params.Item1;
+                            automatable2.allowPikupInUI = @params.Item2;
+                        }
                     }
                 }
             }
@@ -207,33 +224,25 @@ namespace NoManualDelivery
             }
         }
 
-
         private static Tag[] AlwaysCouldBePickedUpByMinionTags = new Tag[0];
 
-        // разрешить дупликам забирать жеготных из инкубатора, всегда хватать еду, всегда брать воду из чайника
+        // разрешить дупликам всегда хватать еду
+        // разрешение подбирать вещи определяется второй галкой если она есть
         // запретить дупликам подбирать вещи если они "зарезервированы" "умным режимом"
         [HarmonyPatch(typeof(Pickupable), nameof(Pickupable.CouldBePickedUpByMinion), new Type[] { typeof(int) })]
         private static class Pickupable_CouldBePickedUpByMinion
         {
-            private static bool Prefix(Pickupable __instance, int carrierID, ref bool __result, ref bool __state)
+            private static bool Prefix(Pickupable __instance, int carrierID, ref bool __result)
             {
-                if (__instance.KPrefabID.HasAnyTags(AlwaysCouldBePickedUpByMinionTags)
-                    || (ModOptions.Instance.AllowAlwaysPickupKettle && __instance.targetWorkable is IceKettleWorkable))
-                {
+                if (__instance.KPrefabID.HasAnyTags(AlwaysCouldBePickedUpByMinionTags))
                     __result = __instance.CouldBePickedUpCommon(carrierID);
-                    __state = false;
-                    return false;
-                }
-                __state = true;
-                return true;
-            }
-
-            private static void Postfix(Pickupable __instance, ref bool __result, bool __state)
-            {
-                if (__state && __result && PickupableHolder != null && TryGetHolder(__instance, out var holder))
+                else
                 {
-                    __result = holder.IsTimeOut();
+                    __result = __instance.CouldBePickedUpCommon(carrierID) && __instance.CouldBePickedUp();
+                    if (__result && __instance.TryGetHolder(out var holder))
+                        __result = holder.IsTimeOut();
                 }
+                return false;
             }
         }
 
@@ -287,46 +296,67 @@ namespace NoManualDelivery
         // станция бота-подметашки
         // при изменении хранилища станция принудительно помечает все ресурсы "для переноски"
         // изза этого дуплы всегда будут игнорировать установленную галку (другая задача переноски, не учитывает галку вообще)
-        // поэтому нужно при установленной галке - отменить пометки "для переноски"
-        private static void FixSweepBotStationStorage(Storage sweepStorage)
+        // поправим эту другую задачу. ФТ зачемто имеет копию этого же метода, придется тоже патчить
+        [HarmonyPatch]
+        private static class ClearableManager_CollectAndSortClearables
         {
-            bool automationOnly = (sweepStorage.automatable?.GetAutomationOnly()) ?? false;
-            for (int i = 0; i < sweepStorage.Count; i++)
+            /*
+            --- int navigationCost = pickupable.GetNavigationCost(navigator, pickupable.cachedCell);
+            +++ int navigationCost = pickupable.CouldBePickedUp() ? pickupable.GetNavigationCost(navigator, pickupable.cachedCell) : -1;
+                if (navigationCost != -1)
+                    <блаблабла>
+            */
+            private static IEnumerable<MethodBase> TargetMethods()
             {
-                if (sweepStorage[i].TryGetComponent<Clearable>(out var clearable))
+                var methods = new List<MethodBase> { typeof(ClearableManager).GetMethod(nameof(ClearableManager.CollectAndSortClearables)) };
+                var ft = PPatchTools.GetTypeSafe("PeterHan.FastTrack.PathPatches.AsyncBrainGroupUpdater", "FastTrack")
+                    ?.GetMethodSafe("SortClearables", true, typeof(Navigator), typeof(ClearableManager));
+                if (ft != null)
+                    methods.Add(ft);
+                return methods;
+            }
+            public static bool CouldBePickedUp(Pickupable pickupable)
+            {
+                return pickupable.CouldBePickedUp() && (!pickupable.TryGetHolder(out var holder) || holder.IsTimeOut());
+            }
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase method, ILGenerator IL)
+            {
+                return instructions.Transpile(method, IL, transpiler);
+            }
+            private static bool transpiler(ref List<CodeInstruction> instructions, ILGenerator IL)
+            {
+                var pickupable = typeof(ClearableManager.MarkedClearable).GetFieldSafe(nameof(ClearableManager.MarkedClearable.pickupable), false);
+                var get_cost = typeof(Workable).GetMethodSafe(nameof(Workable.GetNavigationCost), false, typeof(Navigator), typeof(int));
+                var can_pikup = typeof(ClearableManager_CollectAndSortClearables).GetMethodSafe(nameof(CouldBePickedUp), true, typeof(Pickupable));
+                if (pickupable == null || get_cost == null || can_pikup == null)
+                    return false;
+                int i = instructions.FindIndex(inst => inst.Calls(get_cost));
+                if (i == -1) return false;
+                int j = instructions.FindLastIndex(i, inst => inst.LoadsField(pickupable));
+                if (j == -1) return false;
+                // есть некая разница в локальных переменных ваниллы и фт
+                if (!instructions[j + 1].IsStloc())
                 {
-                    if (automationOnly)
-                        clearable.CancelClearing();
-                    else
-                        clearable.MarkForClear(false, true);
+                    j = instructions.FindLastIndex(--j, inst => inst.LoadsField(pickupable));
+                    if (j == -1) return false;
                 }
+                var @else = IL.DefineLabel();
+                var endif = IL.DefineLabel();
+                instructions[i + 1].labels.Add(endif);
+                instructions.Insert(++j, new(OpCodes.Dup));
+                instructions.Insert(++j, new(OpCodes.Call, can_pikup));
+                instructions.Insert(++j, new(OpCodes.Brtrue_S, @else));
+                instructions.Insert(++j, new(OpCodes.Pop));
+                instructions.Insert(++j, new(OpCodes.Ldc_I4_M1));
+                instructions.Insert(++j, new(OpCodes.Br_S, endif));
+                instructions[++j].labels.Add(@else);
+                return true;
             }
-        }
-
-        internal static void UpdateSweepBotStationStorage(KMonoBehaviour kMonoBehaviour)
-        {
-            if (kMonoBehaviour.TryGetComponent<SweepBotStation>(out var sweepBotStation)
-                && sweepBotStation.sweepStorage != null)
+            private static Exception Finalizer(Exception __exception)
             {
-                FixSweepBotStationStorage(sweepBotStation.sweepStorage);
-            }
-        }
-
-        [HarmonyPatch(typeof(SweepBotStation), nameof(SweepBotStation.OnStorageChanged))]
-        private static class SweepBotStation_OnStorageChanged
-        {
-            private static void Postfix(Storage ___sweepStorage)
-            {
-                FixSweepBotStationStorage(___sweepStorage);
-            }
-        }
-
-        [HarmonyPatch(typeof(SweepBotStation), nameof(SweepBotStation.OnSpawn))]
-        private static class SweepBotStation_OnSpawn
-        {
-            private static void Postfix(Storage ___sweepStorage)
-            {
-                FixSweepBotStationStorage(___sweepStorage);
+                if (__exception is not null)
+                    PUtil.LogExcWarn(__exception);
+                return null;
             }
         }
 
@@ -434,7 +464,7 @@ namespace NoManualDelivery
                         return true;
                     }
                     else
-                        return !automatable.GetAutomationHold() || ((AutomatableHolder)data).IsTimeOut();
+                        return !automatable.GetAutomationHoldStore() || ((AutomatableHolder)data).IsTimeOut();
                 }
             };
         }
@@ -467,9 +497,9 @@ namespace NoManualDelivery
                             for (int j = 0; j < m; j++)
                             {
                                 var pickupable = __instance.pickupables[j];
-                                if (pickupable != null && pickupable.storage == null
+                                if (pickupable.CanBeHolded()
                                     && FetchManager.IsFetchablePickup(pickupable, chore, chore.destination)
-                                    && TryGetHolder(pickupable, out var holder))
+                                    && pickupable.TryGetHolder(out var holder))
                                 {
                                     holder.RefreshTimestamp();
                                 }
@@ -531,7 +561,7 @@ namespace NoManualDelivery
         }
 
         // присоседимся к FetchableMonitor чтобы дёргать из Pickupable без GetComponent
-        private static FetchableMonitor.ObjectParameter<AutomatableHolder> PickupableHolder;
+        internal static FetchableMonitor.ObjectParameter<AutomatableHolder> PickupableHolder;
 
         [HarmonyPatch(typeof(FetchableMonitor), nameof(FetchableMonitor.InitializeStates))]
         private static class FetchableMonitor_InitializeStates
@@ -544,31 +574,8 @@ namespace NoManualDelivery
             }
             private static void OnStore(FetchableMonitor.Instance smi)
             {
-                if (smi.pickupable.storage != null)
+                if (!smi.pickupable.CanBeHolded())
                     PickupableHolder.Get(smi)?.SetZeroTimeout();
-            }
-        }
-
-        private static bool TryGetHolder(Pickupable pickupable, out AutomatableHolder holder)
-        {
-            if (pickupable != null && pickupable.fetchable_monitor != null)
-            {
-                holder = PickupableHolder.Get(pickupable.fetchable_monitor);
-                if (holder == null)
-                {
-                    holder = new();
-                    PickupableHolder.Set(holder, pickupable.fetchable_monitor);
-                    // при первом обращении, а это скорее всего сразу после спавна
-                    // если кусок в зоне досягаемости руки - зарезервируем ненадолго
-                    if (pickupable.storage == null && TransferArmGroupProber.Get().IsReachable(pickupable.cachedCell))
-                        holder.SetShortTimeout();
-                }
-                return true;
-            }
-            else
-            {
-                holder = null;
-                return false;
             }
         }
         #endregion

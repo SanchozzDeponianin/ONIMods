@@ -15,10 +15,6 @@ namespace NoManualDelivery
 
         [JsonProperty]
         [Option]
-        public bool AllowAlwaysPickupKettle { get; set; } = true;
-
-        [JsonProperty]
-        [Option]
         public bool AllowTransferArmPickupGasLiquid { get; set; } = false;
 
         [JsonProperty]
@@ -28,6 +24,9 @@ namespace NoManualDelivery
         [JsonObject(MemberSerialization.OptIn)]
         public class SmartMode
         {
+            [Option]
+            public LocText Label => null;
+
             [JsonIgnore]
             public bool Enabled => Chores || Items;
 
@@ -37,11 +36,15 @@ namespace NoManualDelivery
 
             [JsonProperty]
             [Option]
-            public bool ByDefault { get; set; } = true;
+            public bool ChoresDefault { get; set; } = true;
 
             [JsonProperty]
             [Option]
             public bool Items { get; set; } = true;
+
+            [JsonProperty]
+            [Option]
+            public bool ItemsDefault { get; set; } = true;
 
             [JsonProperty]
             [Option]

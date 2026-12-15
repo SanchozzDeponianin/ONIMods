@@ -3,6 +3,16 @@ msgstr ""
 "Application: Oxygen Not Included"
 "POT Version: 2.0"
 
+#. NoManualDelivery.STRINGS.ALLOWMANUALPIKUP
+msgctxt "NoManualDelivery.STRINGS.ALLOWMANUALPIKUP"
+msgid "Allow Manual Pickup"
+msgstr ""
+
+#. NoManualDelivery.STRINGS.ALLOWMANUALSTORE
+msgctxt "NoManualDelivery.STRINGS.ALLOWMANUALSTORE"
+msgid "Allow Manual Storage"
+msgstr ""
+
 #. NoManualDelivery.STRINGS.AUTOMATABLE_TOOLTIP
 msgctxt "NoManualDelivery.STRINGS.AUTOMATABLE_TOOLTIP"
 msgid "Allow only if the {SOLIDTRANSFERARM} can't do it in a certain time"
@@ -28,16 +38,6 @@ msgctxt "NoManualDelivery.STRINGS.OPTIONS.ALLOWALWAYSPICKUPEDIBLE.TOOLTIP"
 msgid "Duplicants will ignore the {ALLOWMANUALBUTTON} checkbox when picking up food and medicine to eat it."
 msgstr ""
 
-#. NoManualDelivery.STRINGS.OPTIONS.ALLOWALWAYSPICKUPKETTLE.NAME
-msgctxt "NoManualDelivery.STRINGS.OPTIONS.ALLOWALWAYSPICKUPKETTLE.NAME"
-msgid "Duplicants can always pick up Water from {ICEKETTLE}"
-msgstr ""
-
-#. NoManualDelivery.STRINGS.OPTIONS.ALLOWALWAYSPICKUPKETTLE.TOOLTIP
-msgctxt "NoManualDelivery.STRINGS.OPTIONS.ALLOWALWAYSPICKUPKETTLE.TOOLTIP"
-msgid "Duplicants will ignore the {ALLOWMANUALBUTTON} checkbox when picking up Water from {ICEKETTLE}."
-msgstr ""
-
 #. NoManualDelivery.STRINGS.OPTIONS.ALLOWTRANSFERARMPICKUPGASLIQUID.NAME
 msgctxt "NoManualDelivery.STRINGS.OPTIONS.ALLOWTRANSFERARMPICKUPGASLIQUID.NAME"
 msgid "{SOLIDTRANSFERARM} can pick up and deliver liquid/gas Bottles and Canisters"
@@ -48,19 +48,14 @@ msgctxt "NoManualDelivery.STRINGS.OPTIONS.ALLOWTRANSFERARMPICKUPGASLIQUID.TOOLTI
 msgid "Also adds the {ALLOWMANUALBUTTON} checkbox to the Pitcher Pump, Canister Filler, Bottle Emptier and Canister Emptier."
 msgstr ""
 
-#. NoManualDelivery.STRINGS.OPTIONS.BYDEFAULT.NAME
-msgctxt "NoManualDelivery.STRINGS.OPTIONS.BYDEFAULT.NAME"
-msgid "Turn it on for newly built Buildings"
-msgstr ""
-
 #. NoManualDelivery.STRINGS.OPTIONS.CHORES.NAME
 msgctxt "NoManualDelivery.STRINGS.OPTIONS.CHORES.NAME"
-msgid "Enable for Buildings"
+msgid "Enable for <style=\"KKeyword\">Supplying</style> to Buildings"
 msgstr ""
 
-#. NoManualDelivery.STRINGS.OPTIONS.CHORES.TOOLTIP
-msgctxt "NoManualDelivery.STRINGS.OPTIONS.CHORES.TOOLTIP"
-msgid "Additional the {ALLOWMANUALBUTTON} checkbox mode with ★.\nDuplicants will deliver items only if the {SOLIDTRANSFERARM} can't do it in a certain time."
+#. NoManualDelivery.STRINGS.OPTIONS.CHORESDEFAULT.NAME
+msgctxt "NoManualDelivery.STRINGS.OPTIONS.CHORESDEFAULT.NAME"
+msgid "Turn it on for newly built Buildings"
 msgstr ""
 
 #. NoManualDelivery.STRINGS.OPTIONS.HOLDMODE.CATEGORY
@@ -70,12 +65,12 @@ msgstr ""
 
 #. NoManualDelivery.STRINGS.OPTIONS.ITEMS.NAME
 msgctxt "NoManualDelivery.STRINGS.OPTIONS.ITEMS.NAME"
-msgid "Enable for Items on the floor"
+msgid "Enable for <style=\"KKeyword\">Pickup</style> Items on the floor or from {STORAGELOCKER}-like Buildings"
 msgstr ""
 
-#. NoManualDelivery.STRINGS.OPTIONS.ITEMS.TOOLTIP
-msgctxt "NoManualDelivery.STRINGS.OPTIONS.ITEMS.TOOLTIP"
-msgid "Duplicants will pick up Items on the floor only if the {SOLIDTRANSFERARM} can't do it in a certain time."
+#. NoManualDelivery.STRINGS.OPTIONS.LABEL.NAME
+msgctxt "NoManualDelivery.STRINGS.OPTIONS.LABEL.NAME"
+msgid "Additional the {ALLOWMANUALBUTTON} checkbox mode with ★\nDuplicants will deliver or pick up items to or from these Buildings\nonly if the {SOLIDTRANSFERARM} can't do it in a certain time."
 msgstr ""
 
 #. NoManualDelivery.STRINGS.OPTIONS.TIMEOUT.NAME

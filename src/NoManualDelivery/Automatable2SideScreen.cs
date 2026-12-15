@@ -7,34 +7,52 @@ namespace NoManualDelivery
     internal class Automatable2SideScreen : SideScreenContent
     {
         private Automatable2 target;
-        private GameObject toggle;
+        private GameObject store;
+        private GameObject pikup;
 
         public override void OnPrefabInit()
         {
             var star = PUITuning.Images.GetSpriteByName("icon_star");
-            var tooltip = ALLOWMANUALBUTTONTOOLTIP.text;
-            if (ModOptions.Instance.HoldMode.Chores)
-                tooltip = $"{tooltip}\n{(star == null ? "•" : STRINGS.STAR)} {STRINGS.AUTOMATABLE_TOOLTIP.text}";
+            var Tooltip = ALLOWMANUALBUTTONTOOLTIP.text;
+            var TooltipStar = $"{Tooltip}\n{(star == null ? "•" : STRINGS.STAR)} {STRINGS.AUTOMATABLE_TOOLTIP.text}";
 
             if (gameObject.TryGetComponent(out BoxLayoutGroup baseLayout))
                 baseLayout.Params.Alignment = TextAnchor.MiddleLeft;
-            var cb = new PCheckBox("Automatable")
+
+            var check_size = new Vector2(28f, 26f);
+            var cb_store = new PCheckBox("Automatable_Store")
             {
                 CheckColor = Instantiate(PUITuning.Colors.ComponentLightStyle),
-                CheckSize = new Vector2(28f, 26f),
+                CheckSize = check_size,
                 Margin = new RectOffset(1, 1, 1, 1),
                 ComponentBackColor = PUITuning.Colors.Transparent,
-                DynamicSize = false,
+                DynamicSize = true,
                 Text = ALLOWMANUALBUTTON.text,
                 TextAlignment = TextAnchor.MiddleLeft,
                 TextStyle = PUITuning.Fonts.TextDarkStyle,
-                ToolTip = tooltip,
+                ToolTip = ModOptions.Instance.HoldMode.Chores ? TooltipStar : Tooltip,
                 OnChecked = OnChecked,
-            }.AddOnRealize(realized => toggle = realized);
+            }.AddOnRealize(realized => store = realized);
+
+            var cb_pikup = new PCheckBox("Automatable_Pikup")
+            {
+                CheckColor = Instantiate(PUITuning.Colors.ComponentLightStyle),
+                CheckSize = check_size,
+                Margin = new RectOffset(1, 1, 1, 1),
+                ComponentBackColor = PUITuning.Colors.Transparent,
+                DynamicSize = true,
+                Text = ALLOWMANUALBUTTON.text,
+                TextAlignment = TextAnchor.MiddleLeft,
+                TextStyle = PUITuning.Fonts.TextDarkStyle,
+                ToolTip = ModOptions.Instance.HoldMode.Items ? TooltipStar : Tooltip,
+                OnChecked = OnChecked,
+            }.AddOnRealize(realized => pikup = realized);
 
             var color = new Color32(79, 84, 104, 255); // как Automatable
-            cb.CheckColor.activeColor = color;
-            cb.CheckColor.hoverColor = color;
+            cb_store.CheckColor.activeColor = color;
+            cb_store.CheckColor.hoverColor = color;
+            cb_pikup.CheckColor.activeColor = color;
+            cb_pikup.CheckColor.hoverColor = color;
 
             var panel = new PPanel("MainPanel")
             {
@@ -43,17 +61,20 @@ namespace NoManualDelivery
                 Margin = new RectOffset(14, 14, 10, 14),
                 FlexSize = Vector2.right,
                 BackColor = PUITuning.Colors.Transparent,
-            }.AddChild(cb).AddTo(gameObject);
+            }.AddChild(cb_store).AddChild(cb_pikup).AddTo(gameObject);
 
-            if (toggle.TryGetComponent(out MultiToggle multi))
+            foreach (var toggle in new[] { store, pikup })
             {
-                var offcet = new Vector2(4f, 2f);
-                multi.states[PCheckBox.STATE_CHECKED].rect_margins = cb.CheckSize - offcet;
-                multi.states[PCheckBox.STATE_CHECKED].use_rect_margins = true;
-                multi.states[PCheckBox.STATE_PARTIAL].rect_margins = cb.CheckSize - offcet;
-                multi.states[PCheckBox.STATE_PARTIAL].use_rect_margins = true;
-                if (star != null)
-                    multi.states[PCheckBox.STATE_PARTIAL].sprite = star;
+                if (toggle.TryGetComponent(out MultiToggle multi))
+                {
+                    var offcet = new Vector2(4f, 2f);
+                    multi.states[PCheckBox.STATE_CHECKED].rect_margins = check_size - offcet;
+                    multi.states[PCheckBox.STATE_CHECKED].use_rect_margins = true;
+                    multi.states[PCheckBox.STATE_PARTIAL].rect_margins = check_size - offcet;
+                    multi.states[PCheckBox.STATE_PARTIAL].use_rect_margins = true;
+                    if (star != null)
+                        multi.states[PCheckBox.STATE_PARTIAL].sprite = star;
+                }
             }
             ContentContainer = gameObject;
             base.OnPrefabInit();
@@ -62,11 +83,19 @@ namespace NoManualDelivery
 
         private void UpdateScreen()
         {
-            if (target != null && toggle != null)
+            if (target != null && store != null && pikup != null)
             {
                 int state = target.GetAutomationOnly() ? PCheckBox.STATE_UNCHECKED
-                    : (target.GetAutomationHold() ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_CHECKED);
-                PCheckBox.SetCheckState(toggle, state);
+                    : (target.GetAutomationHoldStore() ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_CHECKED);
+                PCheckBox.SetCheckState(store, state);
+                store.GetComponentInChildren<LocText>().text = target.allowPikupInUI ? STRINGS.ALLOWMANUALSTORE.text : ALLOWMANUALBUTTON.text;
+                store.SetActive(target.allowStoreInUI);
+
+                state = target.GetAutomationPikup() ? PCheckBox.STATE_UNCHECKED
+                    : (target.GetAutomationHoldPikup() ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_CHECKED);
+                PCheckBox.SetCheckState(pikup, state);
+                pikup.GetComponentInChildren<LocText>().text = target.allowStoreInUI ? STRINGS.ALLOWMANUALPIKUP.text : ALLOWMANUALBUTTON.text;
+                pikup.SetActive(target.allowPikupInUI);
             }
         }
 
@@ -74,11 +103,15 @@ namespace NoManualDelivery
         {
             if (target != null)
             {
+                bool is_store = go == store;
+                bool allow_hold = is_store ? ModOptions.Instance.HoldMode.Chores : ModOptions.Instance.HoldMode.Items;
                 state++;
-                if (state > (target.allowHold ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_CHECKED))
+                if (state > (allow_hold ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_CHECKED))
                     state = PCheckBox.STATE_UNCHECKED;
-                target.SetAutomation(state == PCheckBox.STATE_UNCHECKED, state == PCheckBox.STATE_PARTIAL);
-                Patches.UpdateSweepBotStationStorage(target);
+                if (is_store)
+                    target.SetAutomationStore(state == PCheckBox.STATE_UNCHECKED, state == PCheckBox.STATE_PARTIAL);
+                else
+                    target.SetAutomationPikup(state == PCheckBox.STATE_UNCHECKED, state == PCheckBox.STATE_PARTIAL);
                 PCheckBox.SetCheckState(go, state);
                 KFMOD.PlayUISound(WidgetSoundPlayer.getSoundPath(ToggleSoundPlayer.default_values[state]));
             }

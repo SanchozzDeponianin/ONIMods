@@ -8,14 +8,25 @@ namespace NoManualDelivery
     {
         [Serialize]
         [SerializeField]
-        private bool automationHold = true; // "умный" режим
+        private bool automationPikup = false;    // разрешить "подбор"
 
-        public System.Func<Automatable2, bool> showInUIcb;// показывать УИ
+        [Serialize]
+        [SerializeField]
+        private bool automationHold = true;      // "умный" режим для доставки
 
-        public bool ShowInUI => showInUIcb == null || showInUIcb(this);
+        [Serialize]
+        [SerializeField]
+        private bool automationHoldPikup = true; // "умный" режим для подбора
 
         [SerializeField]
-        public bool allowHold = true;       // разрешить "умный" режим в УИ
+        public bool allowStoreInUI = true;
+
+        [SerializeField]
+        public bool allowPikupInUI = false;
+
+        public System.Func<Automatable2, bool> showInUIcb; // показывать УИ
+
+        public bool ShowInUI => showInUIcb == null || showInUIcb(this);
 
         public override void OnPrefabInit()
         {
@@ -26,7 +37,14 @@ namespace NoManualDelivery
         public override void OnSpawn()
         {
             base.OnSpawn();
-            SetAutomation(GetAutomationOnly(), automationHold);
+            if (allowStoreInUI)
+                SetAutomationStore(GetAutomationOnly(), automationHold);
+            else
+                SetAutomationStore(false, false);
+            if (allowPikupInUI)
+                SetAutomationPikup(GetAutomationPikup(), automationHoldPikup);
+            else
+                SetAutomationPikup(false, false);
         }
 
         public override void OnCleanUp()
@@ -42,19 +60,28 @@ namespace NoManualDelivery
             if (((GameObject)data).TryGetComponent(out Automatable automatable))
             {
                 if (automatable is Automatable2 other)
-                    SetAutomation(other.GetAutomationOnly(), other.GetAutomationHold());
+                {
+                    SetAutomationStore(other.GetAutomationOnly(), other.GetAutomationHoldStore());
+                    SetAutomationPikup(other.GetAutomationPikup(), other.GetAutomationHoldPikup());
+                }
                 else
-                    SetAutomation(automatable.GetAutomationOnly(), false);
-                Patches.UpdateSweepBotStationStorage(this);
+                    SetAutomationStore(automatable.GetAutomationOnly(), false);
             }
         }
 
-        public bool GetAutomationHold() => automationHold;
-
-        public void SetAutomation(bool only, bool hold)
+        public void SetAutomationStore(bool only, bool hold)
         {
             SetAutomationOnly(only);
-            automationHold = !only && allowHold && hold;
+            automationHold = !only && hold && ModOptions.Instance.HoldMode.Chores;
         }
+        public bool GetAutomationPikup() => automationPikup;
+        public void SetAutomationPikup(bool only) => automationPikup = only;
+        public void SetAutomationPikup(bool only, bool hold)
+        {
+            automationPikup = only;
+            automationHoldPikup = !only && hold && ModOptions.Instance.HoldMode.Items;
+        }
+        public bool GetAutomationHoldStore() => automationHold;
+        public bool GetAutomationHoldPikup() => automationHoldPikup;
     }
 }
